@@ -9,48 +9,96 @@ function createServer() {
 	});
 
 	server.registerTool(
-		"add",
-		{ inputSchema: z.object({ a: z.number(), b: z.number() }) },
-		async ({ a, b }) => ({
-			content: [{ type: "text", text: String(a + b) }],
+		"greet",
+		{
+                        description: "Greet a person by name.",
+			inputSchema: z.object({ name: z.string() }),
+			annotations: {
+				readOnlyHint: true,
+			},
+		},
+		async ({ name }) => ({
+			content: [
+				{
+					type: "text",
+					text: `Hello, ${name}!`,
+				},
+			],
+			structuredContent: {
+				greeting: `Hello, ${name}!`,
+			},
 		}),
 	);
 
 	server.registerTool(
-		"calculate",
+		"get_time",
 		{
+                        description: "Get the current time, optionally for an IANA timezone such as Asia/Karachi. Omit timezone for UTC.",
 			inputSchema: z.object({
-				operation: z.enum(["add", "subtract", "multiply", "divide"]),
-				a: z.number(),
-				b: z.number(),
+				timezone: z.string().optional(),
 			}),
+			annotations: {
+				readOnlyHint: true,
+			},
 		},
-		async ({ operation, a, b }) => {
-			let result: number;
-			switch (operation) {
-				case "add":
-					result = a + b;
-					break;
-				case "subtract":
-					result = a - b;
-					break;
-				case "multiply":
-					result = a * b;
-					break;
-				case "divide":
-					if (b === 0)
-						return {
-							content: [
-								{
-									type: "text",
-									text: "Error: Cannot divide by zero",
-								},
-							],
-						};
-					result = a / b;
-					break;
+		async ({ timezone }) => {
+			if (timezone) {
+				// Validate the timezone - check if it's a valid IANA timezone
+				try {
+					const formatter = new Intl.DateTimeFormat("en-US", { timeZone: timezone });
+					formatter.format(new Date());
+
+					const now = new Date();
+					const timeString = now.toLocaleString("en-US", {
+						timeZone: timezone,
+						hour12: false,
+						year: "numeric",
+						month: "2-digit",
+						day: "2-digit",
+						hour: "2-digit",
+						minute: "2-digit",
+						second: "2-digit",
+					});
+					return {
+						content: [
+							{
+								type: "text",
+								text: timeString,
+							},
+						],
+						structuredContent: {
+							currentTime: timeString,
+							timezone: timezone,
+						},
+					};
+				} catch (e) {
+					return {
+						content: [
+							{
+								type: "text",
+								text: `Error: Invalid timezone "${timezone}". Please use a valid IANA timezone like "Asia/Karachi" or omit for UTC.`,
+							},
+						],
+						structuredContent: {
+							error: `Invalid timezone: ${timezone}`,
+						},
+					};
+				}
+			} else {
+				const timeString = new Date().toISOString();
+				return {
+					content: [
+						{
+							type: "text",
+							text: timeString,
+						},
+					],
+					structuredContent: {
+						currentTime: timeString,
+						timezone: "UTC",
+					},
+				};
 			}
-			return { content: [{ type: "text", text: String(result) }] };
 		},
 	);
 

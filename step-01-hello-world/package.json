@@ -2,14 +2,15 @@
   "name": "remote-mcp-server-authless",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "deploy": "wrangler deploy",
-    "dev": "wrangler dev",
+    "deploy": "cf deploy",
+    "dev": "cf dev",
     "format": "oxfmt --write .",
     "lint:fix": "oxlint --fix",
-    "start": "wrangler dev",
-    "cf-typegen": "wrangler types",
-    "type-check": "tsc --noEmit"
+    "start": "cf dev",
+    "test": "vitest run",
+    "typecheck": "cf workers types && tsc --noEmit"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.3.1",
@@ -17,9 +18,14 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@types/node": "^26.0.0",
+    "cf": "^1.2.0",
     "oxfmt": "^0.56.0",
     "oxlint": "^1.71.0",
-    "typescript": "6.0.3",
-    "wrangler": "^4.176.0"
+    "typescript": "^7.1.2",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.12"
   }
 }
